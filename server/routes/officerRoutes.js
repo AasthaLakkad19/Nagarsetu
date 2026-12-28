@@ -1,0 +1,17 @@
+const router = require('express').Router();
+const o = require('../controllers/officerController');
+const p = require('../controllers/citizenController');
+const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+router.use(protect, authorize('officer'));
+router.get('/dashboard', o.dashboard);
+router.get('/complaints', o.complaints);
+router.put('/complaints/:id/accept', o.accept);
+router.put('/complaints/:id/reject', o.reject);
+router.put('/complaints/:id/status', upload.array('images', 5), o.status);
+router.post('/complaints/:id/resolve', upload.array('images', 5), o.resolve);
+router.get('/performance', o.performance);
+router.get('/profile', p.getProfile);
+router.put('/profile', upload.single('profileImage'), p.updateProfile);
+router.put('/password', p.changePassword);
+module.exports = router;

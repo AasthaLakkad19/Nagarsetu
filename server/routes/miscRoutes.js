@@ -1,0 +1,16 @@
+const { Router } = require('express');
+const rateLimit = require('express-rate-limit');
+const m = require('../controllers/miscController');
+const { protect, authorize } = require('../middleware/auth');
+const notifications = Router(), feedback = Router(), contact = Router(), pub = Router();
+notifications.use(protect);
+notifications.get('/', m.listNotifications);
+notifications.put('/read-all', m.markAllRead);
+notifications.put('/:id/read', m.markRead);
+notifications.delete('/:id', m.deleteNotification);
+feedback.use(protect);
+feedback.post('/', authorize('citizen'), m.createFeedback);
+feedback.get('/', m.listFeedback);
+contact.post('/', rateLimit({ windowMs: 3600000, max: 10, message: { success: false, message: 'Too many messages, try again later' } }), m.contact);
+pub.get('/stats', m.stats); pub.get('/departments', m.departments); pub.get('/categories', m.categories);
+module.exports = { notifications, feedback, contact, pub };

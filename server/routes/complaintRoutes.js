@@ -1,0 +1,16 @@
+const router = require('express').Router();
+const c = require('../controllers/complaintController');
+const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+router.get('/public', c.publicList);
+router.get('/track/:complaintId', c.track);
+router.use(protect);
+router.post('/', authorize('citizen'), upload.array('images', 5), c.create);
+router.get('/', c.list);
+router.get('/:id', c.getOne);
+router.put('/:id', authorize('citizen'), c.update);
+router.get('/:id/history', c.history);
+router.post('/:id/comments', c.addComment);
+router.post('/:id/reopen', authorize('citizen'), c.reopen);
+router.post('/:id/save', authorize('citizen'), c.toggleSave);
+module.exports = router;

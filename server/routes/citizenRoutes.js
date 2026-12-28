@@ -1,0 +1,12 @@
+const router = require('express').Router();
+const c = require('../controllers/citizenController');
+const { protect, authorize } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+router.use(protect, authorize('citizen'));
+router.get('/profile', c.getProfile);
+router.put('/profile', upload.single('profileImage'), c.updateProfile);
+router.put('/password', c.changePassword);
+router.get('/dashboard', c.dashboard);
+router.get('/complaints', c.complaints);
+router.get('/saved', c.saved);
+module.exports = router;
