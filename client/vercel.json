@@ -1,0 +1,13 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://nagarsetu-lgih.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://nagarsetu-lgih.onrender.com/uploads/:path*"
+    }
+  ]
+}
