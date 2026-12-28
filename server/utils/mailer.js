@@ -1,19 +1,40 @@
-const nodemailer = require('nodemailer');
-let transport = null;
-const configured = () => !!process.env.SMTP_HOST;
-const getTransport = () => transport || (transport = nodemailer.createTransport({
-  host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT) || 587, secure: Number(process.env.SMTP_PORT) === 465,
-  auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined }));
 
-// Sends a real email when SMTP is configured. In development without SMTP the message (with its link) is printed to this terminal.
+const configured = () => !!process.env.RESEND_API_KEY;
+
 exports.sendMail = async ({ to, subject, text, html }) => {
   if (!configured()) {
-    if (process.env.NODE_ENV !== 'production') console.log(`\n[DEV EMAIL - SMTP not configured]\nTo: ${to}\nSubject: ${subject}\n${text}\n`);
-    else console.error('SMTP is not configured; email was not sent');
+    console.error('RESEND_API_KEY is missing. Email not sent.');
     return { sent: false };
   }
+
   try {
-    await getTransport().sendMail({ from: process.env.MAIL_FROM || `NagarSetu <${process.env.SMTP_USER}>`, to, subject, text, html });
-    return { sent: true };
-  } catch (e) { console.error('Email failed:', e.message); return { sent: false }; }
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: process.env.MAIL_FROM || 'NagarSetu <onboarding@resend.dev>',
+        to,
+        subject,
+        text,
+        html
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error('Resend email failed:', result);
+      return { sent: false };
+    }
+
+    console.log('Email sent successfully:', result.id);
+    return { sent: true, id: result.id };
+
+  } catch (error) {
+    console.error('Email failed:', error.message);
+    return { sent: false };
+  }
 };
