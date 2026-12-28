@@ -8,6 +8,10 @@
     {
       "source": "/uploads/:path*",
       "destination": "https://nagarsetu-lgih.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
